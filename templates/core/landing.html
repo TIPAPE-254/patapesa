@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="landing-hero">
+    <div class="container hero-content">
+        <h1 class="hero-title">Start Earning Money Online Today</h1>
+        <p class="hero-subtitle">Watch videos, answer trivia questions, and refer friends to earn real money in Kenya</p>
+        <div class="hero-actions">
+            <a href="{% url 'accounts:signup' %}" class="btn-primary">Get Started - Only 20 KES</a>
+            <a href="{% url 'accounts:login' %}" class="btn-secondary">Login</a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Features -->
+    <section class="features-section">
+        <h2 class="section-title">How It Works</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3>1. Activate Account</h3>
+                <p>Pay 20 KES via M-Pesa to activate your account</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📺</div>
+                <h3>2. Watch Videos</h3>
+                <p>Earn money by watching YouTube videos</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>3. Answer Trivia</h3>
+                <p>Test your knowledge and earn rewards</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>4. Refer Friends</h3>
+                <p>Earn 10 KES for every friend who activates</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💰</div>
+                <h3>5. Withdraw</h3>
+                <p>Cash out via M-Pesa (Minimum 150 KES)</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section">
+        <h2 class="section-title">Why Choose PataPesa?</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">20 KES</div>
+                <div class="stat-label">Activation Fee</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">10+</div>
+                <div class="stat-label">Ways to Earn</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">150 KES</div>
+                <div class="stat-label">Minimum Withdrawal</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Support</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-card">
+            <h2>Ready to Start Earning?</h2>
+            <p>Join thousands of Kenyans earning money online</p>
+            <a href="{% url 'accounts:signup' %}" class="btn-primary">Sign Up Now</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Withdrawals - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>💸 Withdraw Earnings</h1>
+        <p>Minimum withdrawal: KES {{ minimum_withdrawal }}</p>
+    </div>
+
+    <div class="withdrawal-grid">
+        <div class="card withdrawal-form-card">
+            <h2>Request Withdrawal</h2>
+            <div class="balance-info">
+                <span>Available Balance:</span>
+                <strong>KES {{ wallet.balance }}</strong>
+            </div>
+
+            <form method="post" action="{% url 'withdrawals:request' %}" class="withdrawal-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="amount">Amount (KES)</label>
+                    <input 
+                        type="number" 
+                        name="amount" 
+                        id="amount" 
+                        class="form-input" 
+                        min="{{ minimum_withdrawal }}"
+                        max="{{ wallet.balance }}"
+                        step="1"
+                        placeholder="{{ minimum_withdrawal }}"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_number">M-Pesa Phone Number</label>
+                    <input 
+                        type="text" 
+                        name="phone_number" 
+                        id="phone_number" 
+                        class="form-input" 
+                        value="{{ user.phone_number }}"
+                        placeholder="254712345678"
+                        required>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">Request Withdrawal</button>
+            </form>
+
+            <p class="withdrawal-note">
+                ⏱️ Withdrawals are processed within 24 hours
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Withdrawal History</h2>
+            {% if withdrawals %}
+            <div class="withdrawals-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for withdrawal in withdrawals %}
+                        <tr>
+                            <td>KES {{ withdrawal.amount }}</td>
+                            <td>
+                                {% if withdrawal.status == 'PAID' %}
+                                <span class="badge badge-success">{{ withdrawal.get_status_display }}</span>
+                                {% elif withdrawal.status == 'FAILED' %}
+                                <span class="badge badge-danger">{{ withdrawal.get_status_display }}</span>
+                                {% elif withdrawal.status == 'PROCESSING' %}
+                                <span class="badge badge-warning">{{ withdrawal.get_status_display }}</span>
+                                {% else %}
+                                <span class="badge badge-secondary">{{ withdrawal.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ withdrawal.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No withdrawals yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

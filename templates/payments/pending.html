@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Pending - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card payment-pending-card">
+        <div class="pending-icon">⏳</div>
+        <h1>Payment Pending</h1>
+        <p>Please complete the M-Pesa payment on your phone</p>
+
+        <div class="payment-details">
+            <div class="detail-row">
+                <span>Amount</span>
+                <strong>KES {{ payment.amount }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Phone Number</span>
+                <strong>{{ payment.phone_number }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Status</span>
+                <strong>{{ payment.get_status_display }}</strong>
+            </div>
+        </div>
+
+        <div class="pending-instructions">
+            <p>✓ Check your phone for the M-Pesa prompt</p>
+            <p>✓ Enter your M-Pesa PIN to complete payment</p>
+            <p>✓ You will be notified once payment is confirmed</p>
+        </div>
+
+        {% if payment.status == 'PENDING' %}
+        <div class="pending-actions">
+            <p><strong>Received M-Pesa confirmation?</strong> Enter your transaction code below:</p>
+            
+            <form method="post" action="{% url 'payments:manual_verify_payment' payment.id %}" style="max-width: 400px; margin: 20px auto;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <input type="text" 
+                           name="mpesa_code" 
+                           placeholder="e.g., RBK1X2Y3Z4" 
+                           class="form-control"
+                           pattern="[A-Za-z0-9]+"
+                           required
+                           style="text-transform: uppercase; text-align: center; font-size: 1.1em; padding: 12px;">
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; margin-bottom: 10px;">
+                    Verify Payment & Activate Account
+                </button>
+            </form>
+            
+            <a href="{% url 'core:dashboard' %}" class="btn-secondary">Return to Dashboard</a>
+        </div>
+        
+        <p class="pending-note">
+            <strong>🔐 Security Note:</strong> Your M-Pesa code will only work if Safaricom has confirmed the payment. 
+            The code you see in your M-Pesa SMS (e.g., RBK1X2Y3Z4) proves the payment was successful.
+        </p>
+        {% else %}
+        <div class="pending-actions">
+            <a href="{% url 'core:dashboard' %}" class="btn-secondary">Return to Dashboard</a>
+        </div>
+        {% endif %}
+
+        <p class="pending-note">
+            This page will automatically update when payment is confirmed.
+        </p>
+    </div>
+</div>
+{% endblock %}

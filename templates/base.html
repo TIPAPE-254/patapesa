@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PataPesa - Start Earning Today{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="logo">
+                <a href="{% url 'core:landing' %}">Pata<span>Pesa</span></a>
+            </div>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'core:dashboard' %}" class="nav-link">Dashboard</a>
+                    <a href="{% url 'tasks:videos' %}" class="nav-link">Videos</a>
+                    <a href="{% url 'tasks:trivia' %}" class="nav-link">Trivia</a>
+                    <a href="{% url 'referrals:referrals' %}" class="nav-link">Referrals</a>
+                    <a href="{% url 'wallet:wallet' %}" class="nav-link">Wallet</a>
+                    <a href="{% url 'withdrawals:withdrawals' %}" class="nav-link">Withdraw</a>
+                    <a href="{% url 'accounts:logout' %}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link">Login</a>
+                    <a href="{% url 'accounts:signup' %}" class="btn-primary-small">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="message message-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>PataPesa</h4>
+                    <p>Earn money by watching videos, answering trivia, and referring friends.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <a href="{% url 'core:terms' %}">Terms of Service</a>
+                    <a href="{% url 'core:privacy' %}">Privacy Policy</a>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p>Email: support@patapesa.ke</p>
+                    <p>Phone: +254 700 000 000</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 PataPesa. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Activate Account - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container activation-container">
+    <div class="card activation-card">
+        <h1>🚀 Activate Your Account</h1>
+        <p class="activation-subtitle">Pay only KES {{ activation_fee }} to unlock all earning features</p>
+
+        <div class="activation-benefits">
+            <h3>What You Get:</h3>
+            <ul class="benefits-list">
+                <li>✅ Watch videos and earn money</li>
+                <li>✅ Answer trivia questions for rewards</li>
+                <li>✅ Refer friends and earn KES 10 per activation</li>
+                <li>✅ Withdraw earnings via M-Pesa</li>
+            </ul>
+        </div>
+
+        <form method="post" class="activation-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="phone_number">M-Pesa Phone Number</label>
+                <input 
+                    type="text" 
+                    name="phone_number" 
+                    id="phone_number" 
+                    class="form-input" 
+                    value="{{ user.phone_number }}"
+                    placeholder="254712345678"
+                    required>
+            </div>
+
+            <div class="activation-summary">
+                <div class="summary-row">
+                    <span>Activation Fee</span>
+                    <strong>KES {{ activation_fee }}</strong>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">Pay with M-Pesa</button>
+        </form>
+
+        <p class="activation-note">
+            💡 You'll receive an M-Pesa prompt on your phone. Enter your PIN to complete the payment.
+        </p>
+    </div>
+</div>
+{% endblock %}

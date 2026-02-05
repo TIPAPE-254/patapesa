@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Choose Your Trivia - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🎯 Choose Your Trivia Task</h1>
+        <p class="subtitle">Play up to {{ remaining }} more task{{ remaining|pluralize }} today</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="tasks-grid">
+        {% for booklet in booklets %}
+        <div class="task-card {% if booklet.id in used_booklet_ids %}used{% endif %}">
+            <div class="task-icon">🧠</div>
+            <h3 class="task-name">{{ booklet.name }}</h3>
+            
+            <div class="task-reward">
+                <span class="reward-label">Earn up to</span>
+                <span class="reward-amount">KES {{ booklet.total_reward }}</span>
+            </div>
+            
+            <div class="task-info">
+                <span class="info-item">
+                    <span class="icon">❓</span>
+                    {{ booklet.questions.count }} Questions
+                </span>
+            </div>
+            
+            {% if booklet.id in used_booklet_ids %}
+                <button class="btn-used" disabled>
+                    ✓ Already Completed Today
+                </button>
+            {% else %}
+                <a href="{% url 'tasks:start_booklet' booklet.id %}" class="btn-start">
+                    Start Trivia
+                </a>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No tasks available right now. Check back later!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: #666;
+}
+
+.tasks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.task-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.task-card:not(.used):hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+}
+
+.task-card.used {
+    background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+    opacity: 0.7;
+}
+
+.task-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.task-name {
+    font-size: 1.5rem;
+    margin: 0 0 1.5rem 0;
+    font-weight: bold;
+}
+
+.task-reward {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+}
+
+.reward-label {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-bottom: 0.25rem;
+}
+
+.reward-amount {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #00ff9d;
+}
+
+.task-info {
+    margin-bottom: 1.5rem;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.info-item .icon {
+    font-size: 1.2rem;
+}
+
+.btn-start {
+    display: inline-block;
+    background: #00ff9d;
+    color: #000;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-start:hover {
+    background: #00d17f;
+    transform: scale(1.05);
+}
+
+.btn-used {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: not-allowed;
+}
+
+.alert {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border-color: #28a745;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+    border-color: #ffeaa7;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-color: #bee5eb;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: #999;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .tasks-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .page-header h1 {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}

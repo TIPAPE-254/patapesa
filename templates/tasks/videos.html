@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Watch Videos - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>📺 Watch Videos & Earn</h1>
+        <p>Watch videos to earn money. Daily limit: {{ daily_limit }} videos per video task</p>
+    </div>
+
+    <div class="videos-grid">
+        {% for video in videos %}
+        <div class="card video-card">
+            <div class="video-thumbnail">
+                <iframe 
+                    width="100%" 
+                    height="200" 
+                    src="https://www.youtube.com/embed/{{ video.youtube_id }}" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <div class="video-info">
+                <h3>{{ video.title }}</h3>
+                <div class="video-details">
+                    <span class="video-duration">⏱️ Min: {{ video.min_watch_seconds }}s</span>
+                    <span class="video-reward">💰 KES {{ video.reward_points }}</span>
+                </div>
+                {% if video.can_claim %}
+                <form method="post" action="{% url 'tasks:claim_video' video.id %}" class="video-claim-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="watch_duration" value="{{ video.min_watch_seconds }}">
+                    <button type="submit" class="btn-primary btn-block">Claim Reward</button>
+                </form>
+                {% else %}
+                <button class="btn-secondary btn-block" disabled>Daily Limit Reached</button>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <p>No videos available at the moment. Check back later!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

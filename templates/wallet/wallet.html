@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}My Wallet - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>💰 My Wallet</h1>
+    </div>
+
+    <div class="wallet-overview">
+        <div class="card wallet-balance-card">
+            <h2>Current Balance</h2>
+            <div class="balance-display">KES {{ wallet.balance }}</div>
+            <div class="balance-details">
+                <div class="balance-detail">
+                    <span>Total Earned</span>
+                    <strong>KES {{ wallet.total_earned }}</strong>
+                </div>
+            </div>
+            <a href="{% url 'withdrawals:withdrawals' %}" class="btn-primary btn-block">Withdraw Funds</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Transaction History</h2>
+        {% if transactions %}
+        <div class="transactions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.get_type_display }}</td>
+                        <td class="{% if transaction.amount > 0 %}positive{% else %}negative{% endif %}">
+                            {% if transaction.amount > 0 %}+{% endif %}KES {{ transaction.amount }}
+                        </td>
+                        <td>{{ transaction.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-state">No transactions yet. Start earning to see your history!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

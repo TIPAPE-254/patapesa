@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Limit Reached - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="limit-card">
+        <div class="icon">⏰</div>
+        <h1>Daily Limit Reached</h1>
+        <p class="message">You've completed <strong>{{ booklets_used }}</strong> tasks today.</p>
+        <p class="hint">Come back tomorrow for more earning opportunities!</p>
+        
+        <div class="info-box">
+            <h3>📊 Daily Limits</h3>
+            <ul>
+                <li>Max 2 tasks per day</li>
+                <li>Max 40 KES daily earnings from trivia</li>
+                <li>Limits reset at midnight</li>
+            </ul>
+        </div>
+        
+        <div class="actions">
+            <a href="{% url 'core:dashboard' %}" class="btn-primary">Back to Dashboard</a>
+            <a href="{% url 'tasks:videos' %}" class="btn-secondary">Watch Videos Instead</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.limit-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+}
+
+.icon {
+    font-size: 5rem;
+    margin-bottom: 1.5rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+.limit-card h1 {
+    font-size: 2.5rem;
+    margin: 0 0 1rem 0;
+}
+
+.message {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.95;
+}
+
+.hint {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    opacity: 0.85;
+}
+
+.info-box {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.info-box h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1.2rem;
+}
+
+.info-box ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.info-box li {
+    padding: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+    display: inline-block;
+    padding: 1rem 2rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #00ff9d;
+    color: #000;
+}
+
+.btn-primary:hover {
+    background: #00d17f;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .limit-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .limit-card h1 {
+        font-size: 2rem;
+    }
+    
+    .actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

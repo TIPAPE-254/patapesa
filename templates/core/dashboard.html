@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - PataPesa{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+    <div class="dashboard-header">
+        <h1>Welcome, {{ user.phone_number }}</h1>
+        <p class="dashboard-subtitle">{{ user.get_activation_status_display }}</p>
+    </div>
+
+    {% if not is_activated %}
+    <div class="alert alert-warning">
+        <h3>⚠️ Activate Your Account</h3>
+        <p>Your account is not yet activated. Pay 20 KES to start earning.</p>
+        <a href="{% url 'payments:activate' %}" class="btn-primary">Activate Now</a>
+    </div>
+    {% endif %}
+
+    <!-- Wallet Summary -->
+    <div class="dashboard-grid">
+        <div class="card wallet-summary">
+            <h2>💰 Wallet Balance</h2>
+            <div class="balance-amount">KES {{ wallet.balance }}</div>
+            <div class="wallet-stats">
+                <div class="wallet-stat">
+                    <span class="stat-label">Total Earned</span>
+                    <span class="stat-value">KES {{ wallet.total_earned }}</span>
+                </div>
+            </div>
+            <div class="wallet-actions">
+                <a href="{% url 'wallet:wallet' %}" class="btn-secondary">View Wallet</a>
+                <a href="{% url 'withdrawals:withdrawals' %}" class="btn-primary">Withdraw</a>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="card">
+            <h3>📊 Your Activity</h3>
+            <div class="stats-list">
+                <div class="stat-item">
+                    <span class="stat-icon">📺</span>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ stats.videos_watched }}</div>
+                        <div class="stat-text">Videos Watched</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">🎯</span>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ stats.trivia_correct }}/{{ stats.trivia_answered }}</div>
+                        <div class="stat-text">Trivia Correct</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">👥</span>
+                    <div class="stat-info">
+                        <div class="stat-number">{{ stats.referrals }}</div>
+                        <div class="stat-text">Active Referrals</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="actions-grid">
+            <a href="{% url 'tasks:videos' %}" class="action-card">
+                <div class="action-icon">📺</div>
+                <h3>Watch Videos</h3>
+                <p>Earn money by watching videos</p>
+            </a>
+            <a href="{% url 'tasks:trivia' %}" class="action-card">
+                <div class="action-icon">🎯</div>
+                <h3>Answer Trivia</h3>
+                <p>Test your knowledge</p>
+            </a>
+            <a href="{% url 'referrals:referrals' %}" class="action-card">
+                <div class="action-icon">👥</div>
+                <h3>Refer Friends</h3>
+                <p>Earn 10 KES per referral</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="card">
+        <h2>Recent Transactions</h2>
+        {% if recent_transactions %}
+        <div class="transactions-list">
+            {% for transaction in recent_transactions %}
+            <div class="transaction-item">
+                <div class="transaction-info">
+                    <div class="transaction-type">{{ transaction.get_type_display }}</div>
+                    <div class="transaction-date">{{ transaction.created_at|date:"M d, Y H:i" }}</div>
+                </div>
+                <div class="transaction-amount {% if transaction.amount > 0 %}positive{% else %}negative{% endif %}">
+                    {% if transaction.amount > 0 %}+{% endif %}KES {{ transaction.amount }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No transactions yet. Start earning!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
