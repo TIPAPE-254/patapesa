@@ -219,30 +219,80 @@ Configure your callback URL in `payments/mpesa.py`:
 
 ## 🚀 Deployment
 
-### For Production:
+### Azure App Service (Recommended)
 
-1. **Update settings.py**:
-   - Set `DEBUG = False`
-   - Configure `ALLOWED_HOSTS`
-   - Use PostgreSQL database
-   - Set secure `SECRET_KEY`
-
-2. **Collect static files**:
+1. **Install Azure CLI and login**
 ```bash
-python manage.py collectstatic
+az login
 ```
 
-3. **Use environment variables** for sensitive data
-
-4. **Set up HTTPS** (required for M-Pesa callbacks)
-
-5. **Configure WSGI server** (Gunicorn recommended):
+2. **Create Azure resources**
 ```bash
-pip install gunicorn
-gunicorn earnapp.wsgi:application
+RG=nyasi-rg
+LOCATION=westeurope
+PLAN=nyasi-plan
+APP=nyasi-$RANDOM
+DBSERVER=nyasi-pg-$RANDOM
+DBNAME=nyasi
+DBUSER=nyasiadmin
+
+az group create --name $RG --location $LOCATION
+az appservice plan create --name $PLAN --resource-group $RG --is-linux --sku B1
+az webapp create --resource-group $RG --plan $PLAN --name $APP --runtime "PYTHON:3.12"
 ```
 
-6. **Use a reverse proxy** (Nginx recommended)
+3. **Create PostgreSQL Flexible Server**
+```bash
+az postgres flexible-server create \
+   --resource-group $RG \
+   --name $DBSERVER \
+   --location $LOCATION \
+   --admin-user $DBUSER \
+   --admin-password "YourStrongPassword123!" \
+   --sku-name Standard_B1ms \
+   --tier Burstable
+
+az postgres flexible-server db create --resource-group $RG --server-name $DBSERVER --database-name $DBNAME
+```
+
+4. **Set app settings (environment variables)**
+```bash
+SECRET_KEY=$(python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
+DATABASE_URL="postgresql://${DBUSER}:YourStrongPassword123!@${DBSERVER}.postgres.database.azure.com:5432/${DBNAME}?sslmode=require"
+
+az webapp config appsettings set --resource-group $RG --name $APP --settings \
+   DEBUG=False \
+   SECRET_KEY="$SECRET_KEY" \
+   ALLOWED_HOSTS="${APP}.azurewebsites.net" \
+   CSRF_TRUSTED_ORIGINS="https://${APP}.azurewebsites.net" \
+   DATABASE_URL="$DATABASE_URL" \
+   SCM_DO_BUILD_DURING_DEPLOYMENT=true
+```
+
+5. **Set startup command (Gunicorn)**
+```bash
+az webapp config set --resource-group $RG --name $APP --startup-file "gunicorn --bind=0.0.0.0 --timeout 600 earnapp.wsgi:application"
+```
+
+6. **Deploy code from local git**
+```bash
+az webapp up --resource-group $RG --name $APP --runtime "PYTHON:3.12"
+```
+
+7. **Run migrations in App Service SSH**
+```bash
+az webapp ssh --resource-group $RG --name $APP
+# then inside container:
+python manage.py migrate
+python manage.py createsuperuser
+```
+
+8. **Open your live site**
+```bash
+echo "https://${APP}.azurewebsites.net"
+```
+
+> For M-Pesa callbacks, set `MPESA_CALLBACK_URL` to your HTTPS production endpoint (for example: `https://${APP}.azurewebsites.net/payments/...`).
 
 ## 🔒 Security Features
 
